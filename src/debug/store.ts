@@ -5,24 +5,35 @@
  *   setWcmsDebug(process.env.NODE_ENV !== "production");
  */
 
-let enabled = false;
-const listeners = new Set<() => void>();
+import { globalState } from "../core/globalState.js";
+
+interface DebugStoreState {
+  enabled: boolean;
+  listeners: Set<() => void>;
+}
+
+// Disimpan di objek global agar semua salinan modul berbagi saklar yang sama:
+// setWcmsDebug(true) di entry app harus terlihat oleh tombol "W" & halaman debug.
+const state = globalState<DebugStoreState>("debugStore", () => ({
+  enabled: false,
+  listeners: new Set<() => void>(),
+}));
 
 export const setWcmsDebug = (on: boolean): void => {
-  if (enabled === on) {
+  if (state.enabled === on) {
     return;
   }
-  enabled = on;
-  listeners.forEach((listener) => listener());
+  state.enabled = on;
+  state.listeners.forEach((listener) => listener());
 };
 
-export const isWcmsDebugEnabled = (): boolean => enabled;
+export const isWcmsDebugEnabled = (): boolean => state.enabled;
 
 export const subscribeWcmsDebug = (listener: () => void): (() => void) => {
-  listeners.add(listener);
+  state.listeners.add(listener);
 
   return () => {
-    listeners.delete(listener);
+    state.listeners.delete(listener);
   };
 };
 

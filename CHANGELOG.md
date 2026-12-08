@@ -4,6 +4,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [SemVer](ht
 
 ## [Unreleased]
 
+### Fixed
+- Instance default, catatan kegagalan plugin, dan saklar debug kini disimpan di objek global,
+  sehingga halaman `wcms-debug` (sub-package) melihat instance yang sama dengan app dan tidak lagi
+  melempar "Instance tidak ditemukan" saat tombol "W" dibuka.
+
 ### Added
 - `inspect(key, type)` di `WcmsInstance` untuk debug satu key.
 - Halaman WCMS Debug: `WcmsDebugPanel`, `WcmsDebugPage`, `WcmsDebugButton` (label "W", pojok kiri

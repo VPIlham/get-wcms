@@ -1,3 +1,4 @@
+import { globalState } from "../core/globalState.js";
 import type { InvokePlugin } from "../core/types.js";
 
 /** Bentuk `wx.invokeNativePlugin` (super app Telkomsel / mPaaS). */
@@ -28,21 +29,30 @@ export type PluginReporter = (infos: PluginAlertInfo[]) => void;
 // Kegagalan dicatat diam-diam. Popup TIDAK muncul otomatis; baru ditampilkan
 // saat reportPluginFailures() dipanggil (tombol "W" / halaman debug dibuka).
 
-const failures = new Map<string, PluginAlertInfo>();
-let reporter: PluginReporter | undefined;
+interface NativePluginState {
+  failures: Map<string, PluginAlertInfo>;
+  reporter: PluginReporter | undefined;
+}
+
+// Disimpan di objek global agar semua salinan modul (main package, sub-package
+// debug, prebundle) berbagi catatan kegagalan & reporter yang sama.
+const state = globalState<NativePluginState>("nativePlugin", () => ({
+  failures: new Map<string, PluginAlertInfo>(),
+  reporter: undefined,
+}));
 
 const recordFailure = (info: PluginAlertInfo): void => {
-  if (!failures.has(info.apiName)) {
-    failures.set(info.apiName, info);
+  if (!state.failures.has(info.apiName)) {
+    state.failures.set(info.apiName, info);
   }
 };
 
 /** Daftar api yang tercatat gagal / belum terdaftar sejak app dibuka. */
-export const getPluginFailures = (): PluginAlertInfo[] => [...failures.values()];
+export const getPluginFailures = (): PluginAlertInfo[] => [...state.failures.values()];
 
 /** Pasang popup yang dipakai reportPluginFailures(). `undefined` = tanpa popup. */
 export const setPluginReporter = (fn: PluginReporter | undefined): void => {
-  reporter = fn;
+  state.reporter = fn;
 };
 
 /**
@@ -51,11 +61,11 @@ export const setPluginReporter = (fn: PluginReporter | undefined): void => {
  */
 export const reportPluginFailures = (): void => {
   const infos = getPluginFailures();
-  if (!reporter || infos.length === 0) {
+  if (!state.reporter || infos.length === 0) {
     return;
   }
   try {
-    reporter(infos);
+    state.reporter(infos);
   } catch {
     // popup tidak boleh mematahkan alur
   }
@@ -63,8 +73,8 @@ export const reportPluginFailures = (): void => {
 
 /** Reset catatan (untuk test). */
 export const clearPluginFailures = (): void => {
-  failures.clear();
-  reporter = undefined;
+  state.failures.clear();
+  state.reporter = undefined;
 };
 
 export interface PromisifyOptions {
