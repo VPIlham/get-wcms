@@ -7,12 +7,12 @@
 import Taro from "@tarojs/taro";
 import { Image, Text, View } from "@tarojs/components";
 
-import { globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin";
-import type { NativePluginInvoker, PluginAlert, ShowModal } from "../adapters/nativePlugin";
-import { syncStorage } from "../adapters/storage";
-import type { SyncStorageApi } from "../adapters/storage";
-import type { InvokePlugin, Logger, PlatformAdapter } from "../core/types";
-import { createWcmsImage, createWcmsText } from "../react";
+import { globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin.js";
+import type { NativePluginInvoker, PluginAlert, ShowModal } from "../adapters/nativePlugin.js";
+import { syncStorage } from "../adapters/storage.js";
+import type { SyncStorageApi } from "../adapters/storage.js";
+import type { InvokePlugin, Logger, PlatformAdapter } from "../core/types.js";
+import { createWcmsImage, createWcmsText } from "../react/index.js";
 
 export interface TaroAdapterOptions {
   logger?: Logger;
@@ -62,4 +62,4 @@ export const WcmsText = createWcmsText(Text);
 /** <WcmsImage assetKey="reward_banner" className="banner" /> dengan skeleton default. */
 export const WcmsImage = createWcmsImage(Image, View);
 
-export * from "../react";
+export * from "../react/index.js";

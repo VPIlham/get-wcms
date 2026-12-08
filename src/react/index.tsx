@@ -10,8 +10,8 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 
-import { getDefaultWcms } from "../core/registry";
-import type { Lang, Params, WcmsInstance, WcmsState } from "../core/types";
+import { getDefaultWcms } from "../core/registry.js";
+import type { Lang, Params, WcmsInstance, WcmsState } from "../core/types.js";
 
 /* ── Context & hooks ─────────────────────────────────────────────────────── */
 

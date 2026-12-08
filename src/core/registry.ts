@@ -1,4 +1,4 @@
-import type { WcmsInstance } from "./types";
+import type { WcmsInstance } from "./types.js";
 
 /**
  * Instance default, dipakai komponen yang tidak menerima instance lewat

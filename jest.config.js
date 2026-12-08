@@ -6,6 +6,7 @@ module.exports = {
     "^.+\\.tsx?$": ["ts-jest", { tsconfig: { jsx: "react-jsx", isolatedModules: true } }],
   },
   moduleNameMapper: {
+    "^(\\.{1,2}/.*)\\.js$": "$1",
     "^@tarojs/taro$": "<rootDir>/test/mocks/tarojs-taro.ts",
     "^@tarojs/components$": "<rootDir>/test/mocks/tarojs-components.tsx",
   },

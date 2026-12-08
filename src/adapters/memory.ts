@@ -1,4 +1,4 @@
-import type { InvokePlugin, Logger, PlatformAdapter } from "../core/types";
+import type { InvokePlugin, Logger, PlatformAdapter } from "../core/types.js";
 
 export interface MemoryAdapterOptions {
   invokePlugin?: InvokePlugin;

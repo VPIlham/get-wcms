@@ -21,14 +21,14 @@ import type {
   WcmsConfig,
   WcmsInstance,
   WcmsState,
-} from "./types";
+} from "./types.js";
 import {
   interpolate,
   isSameDict,
   normalizeBatchResponse,
   silentLogger,
   withTimeout,
-} from "./utils";
+} from "./utils.js";
 
 const TAG = "WCMS";
 const CACHE_SCHEMA = 1;

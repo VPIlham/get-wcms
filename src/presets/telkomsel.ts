@@ -7,9 +7,9 @@
  * Mini app cukup memberi adapter, prefix key, dan fallback lokalnya.
  */
 
-import { createWcms } from "../core/createWcms";
-import type { Lang, PlatformAdapter, WcmsConfig, WcmsInstance } from "../core/types";
-import { withTimeout } from "../core/utils";
+import { createWcms } from "../core/createWcms.js";
+import type { Lang, PlatformAdapter, WcmsConfig, WcmsInstance } from "../core/types.js";
+import { withTimeout } from "../core/utils.js";
 
 export const TELKOMSEL_LANGUAGES = ["id_ID", "en_US"] as const;
 export type TelkomselLang = (typeof TELKOMSEL_LANGUAGES)[number];

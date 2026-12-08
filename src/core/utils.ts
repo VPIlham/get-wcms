@@ -1,4 +1,4 @@
-import type { Dict, Logger, Params } from "./types";
+import type { Dict, Logger, Params } from "./types.js";
 
 /**
  * Ganti "%name%" dengan params.name. Memakai split/join (tanpa RegExp baru

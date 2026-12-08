@@ -8,12 +8,12 @@
  *   {{wcms.t.title}}  {{wcms.a.banner}}  {{wcms.pending}}
  */
 
-import { globalShowModal, globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin";
-import type { NativePluginInvoker, PluginAlert } from "../adapters/nativePlugin";
-import { syncStorage } from "../adapters/storage";
-import type { SyncStorageApi } from "../adapters/storage";
-import { getDefaultWcms } from "../core/registry";
-import type { Dict, InvokePlugin, Lang, Logger, PlatformAdapter, WcmsInstance, WcmsState } from "../core/types";
+import { globalShowModal, globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin.js";
+import type { NativePluginInvoker, PluginAlert } from "../adapters/nativePlugin.js";
+import { syncStorage } from "../adapters/storage.js";
+import type { SyncStorageApi } from "../adapters/storage.js";
+import { getDefaultWcms } from "../core/registry.js";
+import type { Dict, InvokePlugin, Lang, Logger, PlatformAdapter, WcmsInstance, WcmsState } from "../core/types.js";
 
 const getWx = (): SyncStorageApi => {
   const wxGlobal = (globalThis as { wx?: SyncStorageApi }).wx;
@@ -140,10 +140,10 @@ export const wcmsBehavior = (options: BindWcmsOptions = {}) => ({
   },
 });
 
-export { getDefaultWcms, setDefaultWcms } from "../core/registry";
+export { getDefaultWcms, setDefaultWcms } from "../core/registry.js";
 export {
   DEFAULT_DEBUG_PAGE,
   isWcmsDebugEnabled,
   setWcmsDebug,
   subscribeWcmsDebug,
-} from "../debug/store";
+} from "../debug/store.js";

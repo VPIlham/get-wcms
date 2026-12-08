@@ -1,4 +1,4 @@
-import type { InvokePlugin } from "../core/types";
+import type { InvokePlugin } from "../core/types.js";
 
 /** Bentuk `wx.invokeNativePlugin` (super app Telkomsel / mPaaS). */
 export interface NativePluginOptions {

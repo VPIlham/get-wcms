@@ -7,33 +7,33 @@
  *   - "miniapp-wcms-kit/wx"    → adapter wx native + bindWcms()/behavior
  */
 
-export { createWcms } from "./core/createWcms";
-export { setDefaultWcms, getDefaultWcms } from "./core/registry";
+export { createWcms } from "./core/createWcms.js";
+export { setDefaultWcms, getDefaultWcms } from "./core/registry.js";
 export {
   interpolate,
   normalizeBatchResponse,
   consoleLogger,
   silentLogger,
-} from "./core/utils";
+} from "./core/utils.js";
 export {
   DEFAULT_DEBUG_PAGE,
   isWcmsDebugEnabled,
   setWcmsDebug,
   subscribeWcmsDebug,
-} from "./debug/store";
-export { memoryAdapter } from "./adapters/memory";
-export type { MemoryAdapterOptions } from "./adapters/memory";
-export { promisifyNativePlugin, showPluginAlert } from "./adapters/nativePlugin";
-export type { PluginAlert, PluginAlertInfo } from "./adapters/nativePlugin";
-export type { NativePluginInvoker, NativePluginOptions } from "./adapters/nativePlugin";
+} from "./debug/store.js";
+export { memoryAdapter } from "./adapters/memory.js";
+export type { MemoryAdapterOptions } from "./adapters/memory.js";
+export { promisifyNativePlugin, showPluginAlert } from "./adapters/nativePlugin.js";
+export type { PluginAlert, PluginAlertInfo } from "./adapters/nativePlugin.js";
+export type { NativePluginInvoker, NativePluginOptions } from "./adapters/nativePlugin.js";
 export {
   createTelkomselWcms,
   telkomselConfig,
   telkomselLangDetector,
   parseTelkomselLang,
   TELKOMSEL_LANGUAGES,
-} from "./presets/telkomsel";
-export type { TelkomselLang, TelkomselWcmsOptions } from "./presets/telkomsel";
+} from "./presets/telkomsel.js";
+export type { TelkomselLang, TelkomselWcmsOptions } from "./presets/telkomsel.js";
 export type {
   BatchConfig,
   Dict,
@@ -49,4 +49,4 @@ export type {
   WcmsConfig,
   WcmsInstance,
   WcmsState,
-} from "./core/types";
+} from "./core/types.js";

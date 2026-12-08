@@ -6,9 +6,9 @@
 import { useState, useSyncExternalStore } from "react";
 import type { ComponentType, CSSProperties } from "react";
 
-import type { KeyInspection, KeyType, WcmsInstance } from "../core/types";
-import { useWcmsInstance } from "../react";
-import { DEFAULT_DEBUG_PAGE, isWcmsDebugEnabled, subscribeWcmsDebug } from "./store";
+import type { KeyInspection, KeyType, WcmsInstance } from "../core/types.js";
+import { useWcmsInstance } from "../react/index.js";
+import { DEFAULT_DEBUG_PAGE, isWcmsDebugEnabled, subscribeWcmsDebug } from "./store.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyComponent = ComponentType<any>;

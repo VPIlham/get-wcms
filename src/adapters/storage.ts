@@ -1,4 +1,4 @@
-import type { StorageAdapter } from "../core/types";
+import type { StorageAdapter } from "../core/types.js";
 
 export interface SyncStorageApi {
   getStorageSync(key: string): unknown;
