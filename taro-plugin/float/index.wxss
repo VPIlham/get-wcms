@@ -1,0 +1,2 @@
+.wcms-debug-float{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 200rpx);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:99999}
+.wcms-debug-float__label{color:#fff;font-size:22px;font-weight:700;line-height:1}

@@ -1,0 +1,15 @@
+.panel { padding: 32rpx; font-size: 28rpx; color: #111827; }
+.title { display: block; font-size: 36rpx; font-weight: 700; margin-bottom: 24rpx; }
+.label { display: block; margin-bottom: 12rpx; color: #4b5563; }
+.input { border: 1px solid #d1d5db; border-radius: 16rpx; padding: 20rpx; margin-bottom: 24rpx; background: #fff; }
+.row { display: flex; margin-bottom: 24rpx; }
+.chip { flex: 1; text-align: center; padding: 20rpx; border-radius: 16rpx; border: 1px solid #d1d5db; margin-right: 16rpx; }
+.chip:last-child { margin-right: 0; }
+.chip--active { background: #111827; color: #fff; border-color: #111827; }
+.submit { text-align: center; padding: 24rpx; border-radius: 16rpx; background: #e50914; color: #fff; font-weight: 700; }
+.submit--disabled { opacity: 0.4; }
+.result { margin-top: 32rpx; padding: 24rpx; border-radius: 16rpx; background: #f9fafb; border: 1px solid #e5e7eb; }
+.ok { color: #047857; font-weight: 700; }
+.missing { color: #b91c1c; font-weight: 700; }
+.line { display: block; margin-top: 12rpx; word-break: break-all; }
+.preview { width: 240rpx; height: 240rpx; margin-top: 16rpx; }

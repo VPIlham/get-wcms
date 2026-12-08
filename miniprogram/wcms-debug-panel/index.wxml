@@ -1,0 +1,30 @@
+<view class="panel">
+  <text class="title">{{title}}</text>
+
+  <text class="label">Key</text>
+  <input class="input" value="{{key}}" placeholder="mis. reward_title" bindinput="onInput" bindconfirm="onSubmit" />
+
+  <text class="label">Type</text>
+  <view class="row">
+    <view
+      wx:for="{{types}}"
+      wx:key="value"
+      class="chip {{item.value === type ? 'chip--active' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onType"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="submit {{key ? '' : 'submit--disabled'}}" bindtap="onSubmit">Submit</view>
+
+  <view wx:if="{{result}}" class="result">
+    <text class="{{result.found ? 'ok' : 'missing'}}">{{result.found ? '✓ Terdaftar / tersedia' : '✗ Tidak terdaftar'}}</text>
+    <text class="line">Key: {{result.key}}</text>
+    <text class="line">Type: {{result.typeLabel}}</text>
+    <text class="line">Bahasa: {{result.lang}} · Status: {{result.state}}</text>
+    <text wx:if="{{result.source}}" class="line">Sumber dipakai: {{result.sourceLabel}}</text>
+    <text wx:if="{{result.found}}" class="line">Value: {{result.value}}</text>
+    <text wx:for="{{result.layers}}" wx:key="label" class="line">{{item.label}}: {{item.value}}</text>
+    <image wx:if="{{result.type === 'asset' && result.found}}" class="preview" src="{{result.value}}" mode="aspectFit" />
+  </view>
+</view>

@@ -1,0 +1,10 @@
+<image
+  wx:if="{{src}}"
+  class="ext-class"
+  src="{{src}}"
+  mode="{{mode}}"
+  lazy-load="{{lazyLoad}}"
+  bindload="onLoad"
+  binderror="onError"
+/>
+<view wx:elif="{{pending}}" class="wcms-skeleton wcms-skeleton--block ext-class"></view>

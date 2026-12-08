@@ -1,0 +1,17 @@
+.wcms-debug-button {
+  position: fixed;
+  z-index: 2147483647;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.25);
+}
+
+.wcms-debug-button__label {
+  color: #ffffff;
+  font-size: 44rpx;
+  font-weight: 700;
+}

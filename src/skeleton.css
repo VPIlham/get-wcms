@@ -1,0 +1,15 @@
+/* Animasi pulse opsional untuk skeleton Taro / H5.
+   Import sekali di app: import "miniapp-wcms-kit/skeleton.css"; */
+.wcms-skeleton {
+  animation: wcms-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes wcms-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

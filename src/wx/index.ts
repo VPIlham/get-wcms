@@ -1,0 +1,149 @@
+/**
+ * Entry wx native (WeChat / Tencent mini program tanpa Taro).
+ *
+ *   const { wxAdapter, bindWcms, wcmsBehavior } = require("miniapp-wcms-kit/wx");
+ *
+ * WXML tidak bisa memanggil fungsi, jadi teks & URL dihitung di JS lalu
+ * dikirim lewat setData ke `data.wcms`:
+ *   {{wcms.t.title}}  {{wcms.a.banner}}  {{wcms.pending}}
+ */
+
+import { globalShowModal, globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin";
+import type { NativePluginInvoker, PluginAlert } from "../adapters/nativePlugin";
+import { syncStorage } from "../adapters/storage";
+import type { SyncStorageApi } from "../adapters/storage";
+import { getDefaultWcms } from "../core/registry";
+import type { Dict, InvokePlugin, Lang, Logger, PlatformAdapter, WcmsInstance, WcmsState } from "../core/types";
+
+const getWx = (): SyncStorageApi => {
+  const wxGlobal = (globalThis as { wx?: SyncStorageApi }).wx;
+  if (!wxGlobal) {
+    throw new Error("wx tidak tersedia");
+  }
+
+  return wxGlobal;
+};
+
+export interface WxAdapterOptions {
+  logger?: Logger;
+  invokePlugin?: InvokePlugin;
+  getInvoker?: () => NativePluginInvoker | undefined;
+  /** Popup saat invokeNativePlugin belum terdaftar / api gagal. Default true (wx.showModal). */
+  pluginAlert?: boolean | PluginAlert;
+}
+
+const wxAlert = (option: WxAdapterOptions["pluginAlert"]): PluginAlert | undefined => {
+  if (option === false) {
+    return undefined;
+  }
+
+  return typeof option === "function" ? option : showPluginAlert((o) => globalShowModal()?.(o));
+};
+
+export const wxAdapter = (options: WxAdapterOptions = {}): PlatformAdapter => ({
+  storage: syncStorage(getWx),
+  invokePlugin:
+    options.invokePlugin ??
+    promisifyNativePlugin(options.getInvoker ?? globalWxInvoker, { alert: wxAlert(options.pluginAlert) }),
+  logger: options.logger,
+});
+
+/* ── Binding ke Page / Component ─────────────────────────────────────────── */
+
+/** Daftar key, atau map alias → key (alias dipakai di WXML). */
+export type KeyList = readonly string[] | Readonly<Record<string, string>>;
+
+export interface BindWcmsOptions {
+  texts?: KeyList;
+  assets?: KeyList;
+  /** Nama field di data. Default "wcms". */
+  dataKey?: string;
+  instance?: WcmsInstance;
+}
+
+export interface WcmsData {
+  lang: Lang;
+  state: WcmsState;
+  pending: boolean;
+  t: Dict;
+  a: Dict;
+}
+
+interface SetDataContext {
+  setData(data: Record<string, unknown>): void;
+}
+
+const toEntries = (keys: KeyList | undefined): Array<[string, string]> => {
+  if (!keys) {
+    return [];
+  }
+
+  return Array.isArray(keys)
+    ? (keys as readonly string[]).map((k) => [k, k])
+    : Object.entries(keys as Record<string, string>);
+};
+
+/**
+ * Isi `data.wcms` dan perbarui otomatis saat data berubah.
+ * setData hanya dipanggil bila hasilnya benar-benar berbeda.
+ *
+ * @returns fungsi untuk melepas binding (panggil di onUnload / detached)
+ */
+export const bindWcms = (ctx: SetDataContext, options: BindWcmsOptions = {}): (() => void) => {
+  const wcms = options.instance ?? getDefaultWcms();
+  if (!wcms) {
+    throw new Error("[miniapp-wcms-kit] Instance tidak ditemukan. Panggil setDefaultWcms() di app.js.");
+  }
+  const dataKey = options.dataKey ?? "wcms";
+  const texts = toEntries(options.texts);
+  const assets = toEntries(options.assets);
+  let last = "";
+
+  const update = (): void => {
+    const state = wcms.getState();
+    const next: WcmsData = { lang: wcms.getLang(), state, pending: state === "pending", t: {}, a: {} };
+    for (const [alias, key] of texts) {
+      next.t[alias] = wcms.t(key);
+    }
+    for (const [alias, key] of assets) {
+      next.a[alias] = wcms.a(key);
+    }
+    const serialized = JSON.stringify(next);
+    if (serialized !== last) {
+      last = serialized;
+      ctx.setData({ [dataKey]: next });
+    }
+  };
+
+  update();
+
+  return wcms.subscribe(update);
+};
+
+interface BehaviorThis extends SetDataContext {
+  __wcmsUnbind?: () => void;
+}
+
+/**
+ * Definisi behavior untuk Component():
+ *   Component({ behaviors: [Behavior(wcmsBehavior({ texts: ["title"] }))] })
+ */
+export const wcmsBehavior = (options: BindWcmsOptions = {}) => ({
+  lifetimes: {
+    attached(this: BehaviorThis) {
+      this.__wcmsUnbind = bindWcms(this, options);
+    },
+    detached(this: BehaviorThis) {
+      this.__wcmsUnbind?.();
+      this.__wcmsUnbind = undefined;
+    },
+  },
+});
+
+export { getDefaultWcms, setDefaultWcms } from "../core/registry";
+export {
+  DEFAULT_DEBUG_PAGE,
+  isWcmsDebugEnabled,
+  setWcmsDebug,
+  subscribeWcmsDebug,
+} from "../debug/store";

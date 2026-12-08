@@ -1,0 +1,8 @@
+<view
+  wx:if="{{enabled || forceVisible}}"
+  class="wcms-debug-button"
+  style="left: {{left}}px; bottom: {{bottom}}px; background-color: {{color}};"
+  bindtap="onTap"
+>
+  <text class="wcms-debug-button__label">{{label}}</text>
+</view>

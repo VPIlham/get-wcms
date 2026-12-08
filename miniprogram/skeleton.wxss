@@ -1,0 +1,23 @@
+.wcms-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+  height: 1em;
+  border-radius: 8rpx;
+  background-color: #e5e7eb;
+  animation: wcms-pulse 1.2s ease-in-out infinite;
+}
+
+.wcms-skeleton--block {
+  display: block;
+  border-radius: 16rpx;
+}
+
+@keyframes wcms-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

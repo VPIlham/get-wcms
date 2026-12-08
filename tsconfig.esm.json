@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "dist/esm",
+    "module": "ESNext",
+    "declaration": false,
+    "sourceMap": true,
+    "types": []
+  },
+  "include": ["src", "types"]
+}

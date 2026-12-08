@@ -1,0 +1,119 @@
+{
+  "name": "miniapp-wcms-kit",
+  "version": "1.0.0",
+  "description": "t() & a() untuk mini program Taro dan wx native: terjemahan + asset WCMS dengan cache, batch plugin, dan skeleton default.",
+  "keywords": [
+    "miniprogram",
+    "taro",
+    "wechat",
+    "i18n",
+    "wcms",
+    "assets",
+    "skeleton"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "sideEffects": [
+    "*.css",
+    "*.wxss"
+  ],
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "miniprogram": "miniprogram_dist",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/react/index.d.ts",
+      "import": "./dist/esm/react/index.js",
+      "require": "./dist/cjs/react/index.js"
+    },
+    "./taro": {
+      "types": "./dist/types/taro/index.d.ts",
+      "import": "./dist/esm/taro/index.js",
+      "require": "./dist/cjs/taro/index.js"
+    },
+    "./wx": {
+      "types": "./dist/types/wx/index.d.ts",
+      "import": "./dist/esm/wx/index.js",
+      "require": "./dist/cjs/wx/index.js"
+    },
+    "./debug": {
+      "types": "./dist/types/debug/taro.d.ts",
+      "import": "./dist/esm/debug/taro.js",
+      "require": "./dist/cjs/debug/taro.js"
+    },
+    "./taro-plugin": "./taro-plugin/index.js",
+    "./skeleton.css": "./dist/skeleton.css",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "react": [
+        "dist/types/react/index.d.ts"
+      ],
+      "taro": [
+        "dist/types/taro/index.d.ts"
+      ],
+      "wx": [
+        "dist/types/wx/index.d.ts"
+      ],
+      "debug": [
+        "dist/types/debug/taro.d.ts"
+      ]
+    }
+  },
+  "files": [
+    "dist",
+    "miniprogram_dist",
+    "docs",
+    "taro-plugin",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && tsc -p tsconfig.types.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "verify": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run verify"
+  },
+  "peerDependencies": {
+    "@tarojs/components": ">=3",
+    "@tarojs/taro": ">=3",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@tarojs/components": {
+      "optional": true
+    },
+    "@tarojs/taro": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3"
+  }
+}

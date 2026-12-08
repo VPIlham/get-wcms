@@ -1,0 +1,2 @@
+<text wx:if="{{pending}}" class="wcms-skeleton skeleton-class" style="width: {{width}};"> </text>
+<text wx:else class="ext-class">{{text}}</text>

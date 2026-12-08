@@ -1,0 +1,3 @@
+<view class="wcms-debug-float" style="left: {{left}}px; background-color: {{color}};" catchtap="onTap">
+  <text class="wcms-debug-float__label">{{label}}</text>
+</view>
