@@ -20,6 +20,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [SemVer](ht
   `showPluginFailures`, `reportPluginFailures()`, `getPluginFailures()`).
 
 ### Changed
+- Preset digeneralisasi jadi API umum: `createSuperAppWcms`, `superAppConfig`,
+  `superAppLangDetector`, `parseSuperAppLang`, `SUPERAPP_LANGUAGES`.
 - `taroAdapter` memakai `Taro.invokeNativePlugin` lebih dulu, lalu `wx.invokeNativePlugin`.
 - `DEFAULT_DEBUG_PAGE` menjadi `"/wcms-debug/index"`.
 - Popup plugin belum terdaftar **tidak lagi muncul otomatis** saat app dibuka; kegagalan hanya
@@ -32,7 +34,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [SemVer](ht
 - Batch WCMS via native plugin: cache per bahasa, sync digabung per bahasa, penjaga bahasa,
   skip penulisan Storage bila isi sama, versi skema cache.
 - Status `pending | ready | failed`, `subscribe()`, `getRevision()`, dan `skeletonTimeoutMs`.
-- Preset Telkomsel `createTelkomselWcms()`.
+- Preset super app `createSuperAppWcms()`.
 - Adapter `taroAdapter`, `wxAdapter`, `memoryAdapter`.
 - React/Taro: `WcmsProvider`, `useWcms`, `useWcmsRevision`, `<WcmsText>`, `<WcmsImage>` dengan
   skeleton default, plus factory `createWcmsText` / `createWcmsImage`.

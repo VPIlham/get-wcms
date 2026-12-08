@@ -1,7 +1,7 @@
 import { globalState } from "../core/globalState.js";
 import type { InvokePlugin } from "../core/types.js";
 
-/** Bentuk `wx.invokeNativePlugin` (super app Telkomsel / mPaaS). */
+/** Bentuk `wx.invokeNativePlugin` (super app / mPaaS). */
 export interface NativePluginOptions {
   api_name: string;
   data?: Record<string, unknown>;

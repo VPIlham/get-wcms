@@ -1,5 +1,5 @@
 /**
- * Preset untuk mini app di super app Telkomsel.
+ * Preset untuk mini app di dalam super app (native plugin).
  *
  * Mengisi default yang sama untuk semua mini app:
  *   - bahasa "id_ID" | "en_US", deteksi via plugin `getAppLanguage`
@@ -11,14 +11,14 @@ import { createWcms } from "../core/createWcms.js";
 import type { Lang, PlatformAdapter, WcmsConfig, WcmsInstance } from "../core/types.js";
 import { withTimeout } from "../core/utils.js";
 
-export const TELKOMSEL_LANGUAGES = ["id_ID", "en_US"] as const;
-export type TelkomselLang = (typeof TELKOMSEL_LANGUAGES)[number];
+export const SUPERAPP_LANGUAGES = ["id_ID", "en_US"] as const;
+export type SuperAppLang = (typeof SUPERAPP_LANGUAGES)[number];
 
 const LANGUAGE_API = "getAppLanguage";
 const LANGUAGE_TIMEOUT_MS = 3000;
 
 /** "id" / "in" / "id-ID" → id_ID, selain itu → en_US. */
-export const parseTelkomselLang = (raw: unknown): TelkomselLang | null => {
+export const parseSuperAppLang = (raw: unknown): SuperAppLang | null => {
   const value = typeof raw === "object" && raw !== null ? (raw as { data?: unknown }).data : raw;
   if (typeof value !== "string" || !value) {
     return null;
@@ -28,33 +28,33 @@ export const parseTelkomselLang = (raw: unknown): TelkomselLang | null => {
 };
 
 /** Deteksi bahasa super app lewat plugin `getAppLanguage`. */
-export const telkomselLangDetector =
+export const superAppLangDetector =
   (adapter: PlatformAdapter) => async (): Promise<Lang | null> => {
     if (!adapter.invokePlugin) {
       return null;
     }
 
-    return parseTelkomselLang(
+    return parseSuperAppLang(
       await withTimeout(adapter.invokePlugin(LANGUAGE_API), LANGUAGE_TIMEOUT_MS, LANGUAGE_API),
     );
   };
 
-export interface TelkomselWcmsOptions
+export interface SuperAppWcmsOptions
   extends Omit<WcmsConfig, "defaultLang" | "batch" | "languages"> {
   /** Prefix key WCMS mini app ini, mis. ["reward_", "miniapps_"]. */
   prefixes: readonly string[];
   /** Default "id_ID". */
-  defaultLang?: TelkomselLang;
+  defaultLang?: SuperAppLang;
 }
 
-export const telkomselConfig = ({
+export const superAppConfig = ({
   prefixes,
   defaultLang = "id_ID",
   ...rest
-}: TelkomselWcmsOptions): WcmsConfig => ({
+}: SuperAppWcmsOptions): WcmsConfig => ({
   defaultLang,
-  languages: TELKOMSEL_LANGUAGES,
-  detectLang: telkomselLangDetector(rest.adapter),
+  languages: SUPERAPP_LANGUAGES,
+  detectLang: superAppLangDetector(rest.adapter),
   batch: {
     prefixes,
     apiName: "getBatchWcmsTranslation",
@@ -63,6 +63,6 @@ export const telkomselConfig = ({
   ...rest,
 });
 
-/** Satu baris untuk mini app Telkomsel. */
-export const createTelkomselWcms = (options: TelkomselWcmsOptions): WcmsInstance =>
-  createWcms(telkomselConfig(options));
+/** Satu baris untuk mini app di super app. */
+export const createSuperAppWcms = (options: SuperAppWcmsOptions): WcmsInstance =>
+  createWcms(superAppConfig(options));

@@ -33,13 +33,13 @@ export {
 export type { PluginAlert, PluginAlertInfo, PluginReporter } from "./adapters/nativePlugin.js";
 export type { NativePluginInvoker, NativePluginOptions } from "./adapters/nativePlugin.js";
 export {
-  createTelkomselWcms,
-  telkomselConfig,
-  telkomselLangDetector,
-  parseTelkomselLang,
-  TELKOMSEL_LANGUAGES,
-} from "./presets/telkomsel.js";
-export type { TelkomselLang, TelkomselWcmsOptions } from "./presets/telkomsel.js";
+  createSuperAppWcms,
+  superAppConfig,
+  superAppLangDetector,
+  parseSuperAppLang,
+  SUPERAPP_LANGUAGES,
+} from "./presets/superapp.js";
+export type { SuperAppLang, SuperAppWcmsOptions } from "./presets/superapp.js";
 export type {
   BatchConfig,
   Dict,

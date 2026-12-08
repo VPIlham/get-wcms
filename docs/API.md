@@ -51,17 +51,17 @@ string JSON, atau array `[{ key, value | text | url }]`.
 | `inspect(key, type): KeyInspection` | Debug satu key (`type`: `"text" \| "asset"`): `{ found, source, value, sources, lang, state }` |
 | `destroy()` | Hentikan timer & lepas listener |
 
-## Preset Telkomsel
+## Preset super app
 
 ```ts
-createTelkomselWcms(options)  // = createWcms(telkomselConfig(options))
+createSuperAppWcms(options)  // = createWcms(superAppConfig(options))
 ```
 
 Mengisi: `defaultLang: "id_ID"`, `languages: ["id_ID", "en_US"]`, deteksi via plugin
 `getAppLanguage` (timeout 3 detik; `id`/`in` → `id_ID`, lainnya → `en_US`), dan batch
 `getBatchWcmsTranslation` dengan `lang: "id" | "en"`. Opsi lain dari `WcmsConfig` tetap bisa diisi.
 
-Helper: `telkomselConfig`, `telkomselLangDetector`, `parseTelkomselLang`, `TELKOMSEL_LANGUAGES`.
+Helper: `superAppConfig`, `superAppLangDetector`, `parseSuperAppLang`, `SUPERAPP_LANGUAGES`.
 
 ## Adapter
 

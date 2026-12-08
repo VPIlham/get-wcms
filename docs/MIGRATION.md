@@ -18,7 +18,7 @@ Library ini adalah versi umum dari kode mini-loyalty. Pemetaannya:
 
 ## Langkah
 
-1. Pasang library, lalu buat `src/core/wcms.ts` seperti pada README (preset Telkomsel,
+1. Pasang library, lalu buat `src/core/wcms.ts` seperti pada README (preset super app,
    `taroAdapter`, prefix mini-loyalty, locale lokal, `getContentTranslation`, `getContentAssets`).
    Jika app punya bridge `wx` sendiri, kirim `taroAdapter({ getInvoker: () => wx.invokeNativePlugin })`.
 2. Ganti isi `src/core/i18n/index.ts` dan `src/core/assets/index.ts` dengan re-export dari instance:

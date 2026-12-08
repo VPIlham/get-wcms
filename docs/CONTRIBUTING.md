@@ -13,7 +13,7 @@ npm run verify   # typecheck + test + build
 src/
   core/        createWcms, tipe, util, registry   ← bebas platform
   adapters/    storage, nativePlugin, memory
-  presets/     telkomsel
+  presets/     superapp
   react/       hooks + factory komponen
   taro/        adapter + komponen Taro siap pakai
   wx/          adapter + bindWcms + behavior
@@ -38,5 +38,8 @@ types/         deklarasi minimal @tarojs/* untuk build
 
 1. Perbarui `CHANGELOG.md` dan `version` di `package.json` (semver).
 2. `npm run verify`.
-3. Publish ke registry internal. `"private": true` mencegah publish ke npm publik secara tidak
-   sengaja; hapus hanya bila registry internal sudah dikonfigurasi di `.npmrc`.
+3. `npm publish --access public` — paket publik di npm (`miniapp-wcms-kit`, lisensi MIT).
+   `private` sudah dihapus dan `publishConfig.access` diset `public`.
+4. Bila akun memakai 2FA, publish non-interaktif butuh **Granular Access Token** dengan opsi
+   **"Bypass 2FA"**, atau jalankan `npm publish --otp <kode>`. Publish paket baru diproses
+   asinkron (HTTP 202), jadi mungkin perlu beberapa menit sebelum versi muncul di registry.

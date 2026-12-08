@@ -7,7 +7,7 @@
 │ UI binding   /taro (WcmsText, WcmsImage)   /wx (bindWcms,     │
 │              /react (hooks, factory)        wcms-text/-image) │
 ├───────────────────────────────────────────────────────────────┤
-│ Preset       createTelkomselWcms (bahasa, plugin, lang id/en)  │
+│ Preset       createSuperAppWcms (bahasa, plugin, lang id/en)  │
 ├───────────────────────────────────────────────────────────────┤
 │ Core         createWcms: t(), a(), state, cache, batch, notify │
 ├───────────────────────────────────────────────────────────────┤
@@ -18,7 +18,7 @@
 - **Core** tidak mengenal Taro, wx, atau React. Semua akses platform lewat `PlatformAdapter`.
   Karena itu core bisa dites penuh dengan `memoryAdapter` dan dipakai di platform baru
   cukup dengan adapter baru.
-- **Preset** menyimpan konvensi Telkomsel di satu tempat, sehingga mini app tidak menyalin ulang
+- **Preset** menyimpan konvensi super app di satu tempat, sehingga mini app tidak menyalin ulang
   nama plugin, mapping bahasa, dan timeout.
 - **Binding UI** tipis: hanya berlangganan (`subscribe`) dan menampilkan `state`.
 

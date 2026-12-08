@@ -8,7 +8,7 @@ native plugin, dan **skeleton default** selama data dimuat.
 - Data terbaru otomatis tampil: komponen dan halaman render ulang saat batch atau CMS masuk.
 - Cache per bahasa di Storage: launch kedua langsung tampil tanpa skeleton.
 - Skeleton default (bisa dimatikan atau diganti) dan tidak pernah macet (ada timeout).
-- Preset Telkomsel: cukup isi adapter, prefix key, dan fallback lokal.
+- Preset super app: cukup isi adapter, prefix key, dan fallback lokal.
 - Tanpa dependency runtime. React dan Taro adalah peer dependency opsional.
 
 ---
@@ -16,11 +16,11 @@ native plugin, dan **skeleton default** selama data dimuat.
 ## Instalasi
 
 ```bash
-npm install git+https://github.com/VPIlham/get-wcms.git#v1.0.0
+npm install miniapp-wcms-kit
 ```
 
-Build (`dist/`) dijalankan otomatis lewat script `prepare` saat install dari git.
-Ganti `#v1.0.0` dengan tag versi yang diinginkan (atau hapus untuk branch `main`).
+Paket di [npm](https://www.npmjs.com/package/miniapp-wcms-kit) sudah menyertakan `dist/`
+(ESM + CJS + `.d.ts`) dan `miniprogram_dist/` hasil build, jadi tidak perlu build manual.
 
 | Platform | Entry | Kebutuhan |
 | --- | --- | --- |
@@ -36,12 +36,12 @@ Ganti `#v1.0.0` dengan tag versi yang diinginkan (atau hapus untuk branch `main`
 **1. Buat instance (sekali, mis. `src/core/wcms.ts`)**
 
 ```ts
-import { createTelkomselWcms } from "miniapp-wcms-kit";
+import { createSuperAppWcms } from "miniapp-wcms-kit";
 import { taroAdapter } from "miniapp-wcms-kit/taro";
 import idID from "./locales/id-ID";
 import enUS from "./locales/en-US";
 
-export const wcms = createTelkomselWcms({
+export const wcms = createSuperAppWcms({
   adapter: taroAdapter(),
   prefixes: ["reward_", "rewards_", "miniapps_", "myrewards_"],
   fallback: { id_ID: idID, en_US: enUS },
@@ -95,10 +95,10 @@ export default function RewardPage() {
 **1. `app.js`**
 
 ```js
-const { createTelkomselWcms } = require("miniapp-wcms-kit");
+const { createSuperAppWcms } = require("miniapp-wcms-kit");
 const { wxAdapter, setDefaultWcms } = require("miniapp-wcms-kit/wx");
 
-const wcms = createTelkomselWcms({
+const wcms = createSuperAppWcms({
   adapter: wxAdapter(),
   prefixes: ["reward_", "miniapps_"],
   fallback: { id_ID: require("./locales/id-ID"), en_US: require("./locales/en-US") },
@@ -253,3 +253,9 @@ App tetap perlu `setDefaultWcms(instance)` agar halaman debug tahu instance mana
 | `npm run typecheck` | Cek tipe TypeScript |
 | `npm run build` | Build ESM, CJS, `.d.ts`, `skeleton.css`, dan `miniprogram_dist/` |
 | `npm run verify` | typecheck + test + build (jalan otomatis sebelum publish) |
+
+---
+
+## Lisensi
+
+[MIT](LICENSE) © VPIlham
