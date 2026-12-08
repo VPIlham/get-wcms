@@ -3,10 +3,11 @@
  * "miniapp-wcms-kit/debug".
  */
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { ComponentType, CSSProperties } from "react";
 
 import type { KeyInspection, KeyType, WcmsInstance } from "../core/types.js";
+import { reportPluginFailures } from "../adapters/nativePlugin.js";
 import { useWcmsInstance } from "../react/index.js";
 import { DEFAULT_DEBUG_PAGE, isWcmsDebugEnabled, subscribeWcmsDebug } from "./store.js";
 
@@ -110,6 +111,10 @@ const S: Record<string, CSSProperties> = {
 export const createWcmsDebugPanel = ({ View, Text, Input, Image }: Omit<DebugUi, "navigate">) => {
   const WcmsDebugPanel = ({ instance, title = "WCMS Debug" }: WcmsDebugPanelProps) => {
     const wcms = useWcmsInstance(instance);
+    // Popup plugin belum terdaftar muncul saat halaman debug (tombol "W") dibuka.
+    useEffect(() => {
+      reportPluginFailures();
+    }, []);
     const [key, setKey] = useState("");
     const [type, setType] = useState<KeyType>("text");
     const [result, setResult] = useState<KeyInspection | null>(null);

@@ -10,12 +10,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [SemVer](ht
   bawah) di `/debug`, serta komponen native `wcms-debug-button` / `wcms-debug-panel`.
 - Taro plugin `miniapp-wcms-kit/taro-plugin`: daftarkan halaman debug sebagai sub-package,
   nyalakan `setWcmsDebug(true)`, dan suntik tombol "W" ke setiap halaman secara otomatis.
-- Popup saat `invokeNativePlugin` belum terdaftar / api native gagal, berisi `api_name`
-  (opsi `pluginAlert` di `taroAdapter` / `wxAdapter`, helper `showPluginAlert`).
+- Popup daftar api native yang belum terdaftar / gagal (berisi `api_name`), muncul saat tombol "W"
+  dibuka (opsi `pluginAlert` di `taroAdapter` / `wxAdapter`, helper `showPluginAlert` /
+  `showPluginFailures`, `reportPluginFailures()`, `getPluginFailures()`).
 
 ### Changed
 - `taroAdapter` memakai `Taro.invokeNativePlugin` lebih dulu, lalu `wx.invokeNativePlugin`.
 - `DEFAULT_DEBUG_PAGE` menjadi `"/wcms-debug/index"`.
+- Popup plugin belum terdaftar **tidak lagi muncul otomatis** saat app dibuka; kegagalan hanya
+  dicatat dan ditampilkan saat tombol "W" (halaman debug) dibuka.
 
 ## [1.0.0] - 2026-12-07
 

@@ -8,8 +8,14 @@
  *   {{wcms.t.title}}  {{wcms.a.banner}}  {{wcms.pending}}
  */
 
-import { globalShowModal, globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin.js";
-import type { NativePluginInvoker, PluginAlert } from "../adapters/nativePlugin.js";
+import {
+  globalShowModal,
+  globalWxInvoker,
+  promisifyNativePlugin,
+  setPluginReporter,
+  showPluginFailures,
+} from "../adapters/nativePlugin.js";
+import type { NativePluginInvoker, PluginAlert, PluginReporter } from "../adapters/nativePlugin.js";
 import { syncStorage } from "../adapters/storage.js";
 import type { SyncStorageApi } from "../adapters/storage.js";
 import { getDefaultWcms } from "../core/registry.js";
@@ -28,25 +34,30 @@ export interface WxAdapterOptions {
   logger?: Logger;
   invokePlugin?: InvokePlugin;
   getInvoker?: () => NativePluginInvoker | undefined;
-  /** Popup saat invokeNativePlugin belum terdaftar / api gagal. Default true (wx.showModal). */
+  /** Popup saat tombol "W" dibuka (bukan otomatis). Default true (wx.showModal). */
   pluginAlert?: boolean | PluginAlert;
 }
 
-const wxAlert = (option: WxAdapterOptions["pluginAlert"]): PluginAlert | undefined => {
+const wxReporter = (option: WxAdapterOptions["pluginAlert"]): PluginReporter | undefined => {
   if (option === false) {
     return undefined;
   }
+  if (typeof option === "function") {
+    return (infos) => infos.forEach((info) => option(info));
+  }
 
-  return typeof option === "function" ? option : showPluginAlert((o) => globalShowModal()?.(o));
+  return showPluginFailures((o) => globalShowModal()?.(o));
 };
 
-export const wxAdapter = (options: WxAdapterOptions = {}): PlatformAdapter => ({
-  storage: syncStorage(getWx),
-  invokePlugin:
-    options.invokePlugin ??
-    promisifyNativePlugin(options.getInvoker ?? globalWxInvoker, { alert: wxAlert(options.pluginAlert) }),
-  logger: options.logger,
-});
+export const wxAdapter = (options: WxAdapterOptions = {}): PlatformAdapter => {
+  setPluginReporter(wxReporter(options.pluginAlert));
+
+  return {
+    storage: syncStorage(getWx),
+    invokePlugin: options.invokePlugin ?? promisifyNativePlugin(options.getInvoker ?? globalWxInvoker),
+    logger: options.logger,
+  };
+};
 
 /* ── Binding ke Page / Component ─────────────────────────────────────────── */
 

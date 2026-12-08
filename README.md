@@ -177,13 +177,14 @@ a(key): batch WCMS                → CMS API → fallback lokal → ""
 ## Popup native plugin belum terdaftar
 
 Bila `Taro.invokeNativePlugin` / `wx.invokeNativePlugin` tidak ada, atau native menolak
-`getAppLanguage` / `getBatchWcmsTranslation`, adapter menampilkan popup (`showModal`) berisi
-`api_name` yang gagal. Muncul **sekali per api_name**; alur tetap lanjut ke CMS → fallback lokal.
+`getAppLanguage` / `getBatchWcmsTranslation`, adapter **mencatat** `api_name` yang gagal.
+Popup (`showModal`) berisi daftar api tersebut **hanya muncul saat tombol "W" diklik** (halaman
+debug dibuka), tidak otomatis saat app jalan. Alur tetap lanjut ke CMS → fallback lokal.
 
 ```ts
 taroAdapter();                                   // default: popup aktif
 taroAdapter({ pluginAlert: false });             // matikan (mis. build production)
-taroAdapter({ pluginAlert: ({ apiName, reason, error }) => { /* popup sendiri */ } });
+taroAdapter({ pluginAlert: ({ apiName, reason, error }) => { /* per api, saat tombol W dibuka */ } });
 ```
 
 `wxAdapter()` menerima opsi yang sama. Catatan: native tidak membedakan "api belum terdaftar"

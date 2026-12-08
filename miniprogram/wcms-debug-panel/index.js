@@ -3,6 +3,7 @@
  * (translasi | asset), submit, lalu tampilkan hasil inspect().
  */
 const { getDefaultWcms } = require("../core/registry");
+const { reportPluginFailures } = require("../adapters/nativePlugin");
 
 const SOURCE_LABEL = { batch: "Batch WCMS", cms: "CMS API", fallback: "Fallback lokal" };
 
@@ -18,6 +19,12 @@ Component({
       { value: "asset", label: "Asset" },
     ],
     result: null,
+  },
+  lifetimes: {
+    // Popup plugin belum terdaftar muncul saat halaman debug (tombol "W") dibuka.
+    attached() {
+      reportPluginFailures();
+    },
   },
   methods: {
     onInput(e) {

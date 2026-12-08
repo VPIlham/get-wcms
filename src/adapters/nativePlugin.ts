@@ -10,7 +10,7 @@ export interface NativePluginOptions {
 
 export type NativePluginInvoker = (options: NativePluginOptions) => void;
 
-/** Info untuk popup saat native plugin belum terdaftar / gagal. */
+/** Info plugin yang belum terdaftar / gagal. */
 export interface PluginAlertInfo {
   apiName: string;
   /** missing: invokeNativePlugin tidak ada. failed: native menolak (mis. api belum terdaftar). */
@@ -18,10 +18,57 @@ export interface PluginAlertInfo {
   error?: unknown;
 }
 
+/** Popup per api gagal (dipanggil sekali per api saat tombol "W" dibuka). */
 export type PluginAlert = (info: PluginAlertInfo) => void;
 
+/** Popup gabungan: menerima semua api gagal sekaligus. */
+export type PluginReporter = (infos: PluginAlertInfo[]) => void;
+
+/* ── Pencatatan kegagalan ────────────────────────────────────────────────── */
+// Kegagalan dicatat diam-diam. Popup TIDAK muncul otomatis; baru ditampilkan
+// saat reportPluginFailures() dipanggil (tombol "W" / halaman debug dibuka).
+
+const failures = new Map<string, PluginAlertInfo>();
+let reporter: PluginReporter | undefined;
+
+const recordFailure = (info: PluginAlertInfo): void => {
+  if (!failures.has(info.apiName)) {
+    failures.set(info.apiName, info);
+  }
+};
+
+/** Daftar api yang tercatat gagal / belum terdaftar sejak app dibuka. */
+export const getPluginFailures = (): PluginAlertInfo[] => [...failures.values()];
+
+/** Pasang popup yang dipakai reportPluginFailures(). `undefined` = tanpa popup. */
+export const setPluginReporter = (fn: PluginReporter | undefined): void => {
+  reporter = fn;
+};
+
+/**
+ * Tampilkan popup untuk semua api yang gagal. Dipanggil dari tombol "W"
+ * (lewat halaman debug). Tanpa kegagalan, tidak ada popup.
+ */
+export const reportPluginFailures = (): void => {
+  const infos = getPluginFailures();
+  if (!reporter || infos.length === 0) {
+    return;
+  }
+  try {
+    reporter(infos);
+  } catch {
+    // popup tidak boleh mematahkan alur
+  }
+};
+
+/** Reset catatan (untuk test). */
+export const clearPluginFailures = (): void => {
+  failures.clear();
+  reporter = undefined;
+};
+
 export interface PromisifyOptions {
-  /** Dipanggil sekali per api_name saat plugin tidak tersedia / gagal. */
+  /** @deprecated Popup tidak lagi otomatis; gunakan reportPluginFailures(). Diabaikan. */
   alert?: PluginAlert;
 }
 
@@ -31,32 +78,20 @@ export interface PromisifyOptions {
  */
 export const promisifyNativePlugin = (
   getInvoker: () => NativePluginInvoker | undefined,
-  options: PromisifyOptions = {},
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _options: PromisifyOptions = {},
 ): InvokePlugin => {
-  const alerted = new Set<string>();
-  const notify = (info: PluginAlertInfo): void => {
-    if (!options.alert || alerted.has(info.apiName)) {
-      return;
-    }
-    alerted.add(info.apiName);
-    try {
-      options.alert(info);
-    } catch {
-      // popup tidak boleh mematahkan alur
-    }
-  };
-
   return (apiName, data) =>
     new Promise((resolve, reject) => {
       const invoker = getInvoker();
       if (!invoker) {
-        notify({ apiName, reason: "missing" });
+        recordFailure({ apiName, reason: "missing" });
         reject(new Error("invokeNativePlugin tidak tersedia"));
 
         return;
       }
       const fail = (error: unknown): void => {
-        notify({ apiName, reason: "failed", error });
+        recordFailure({ apiName, reason: "failed", error });
         reject(error);
       };
       try {
@@ -81,18 +116,28 @@ const errorText = (error: unknown): string => {
 
 export type ShowModal = (options: { title: string; content: string; showCancel?: boolean; confirmText?: string }) => unknown;
 
-/** Popup default lewat showModal (wx / Taro). */
+const formatFailure = ({ apiName, reason, error }: PluginAlertInfo): string =>
+  reason === "missing"
+    ? `• ${apiName}: invokeNativePlugin belum tersedia`
+    : `• ${apiName}: belum terdaftar / gagal${error ? ` (${errorText(error)})` : ""}`;
+
+/** Popup satu modal yang memuat semua api gagal (default). */
+export const showPluginFailures =
+  (showModal: ShowModal): PluginReporter =>
+  (infos) => {
+    showModal({
+      title: "Native plugin belum terdaftar",
+      content: infos.map(formatFailure).join("\n"),
+      showCancel: false,
+      confirmText: "OK",
+    });
+  };
+
+/** Popup default untuk satu api (showModal). */
 export const showPluginAlert =
   (showModal: ShowModal): PluginAlert =>
-  ({ apiName, reason, error }) => {
-    const content =
-      reason === "missing"
-        ? `wx.invokeNativePlugin / Taro.invokeNativePlugin belum terdaftar.
-api_name: ${apiName}`
-        : `api_name: ${apiName}
-Plugin belum terdaftar atau gagal dipanggil.${error ? `
-${errorText(error)}` : ""}`;
-    showModal({ title: "Native plugin belum terdaftar", content, showCancel: false, confirmText: "OK" });
+  (info) => {
+    showPluginFailures(showModal)([info]);
   };
 
 interface WxLike {

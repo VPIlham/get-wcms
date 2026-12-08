@@ -73,7 +73,7 @@ Helper: `telkomselConfig`, `telkomselLangDetector`, `parseTelkomselLang`, `TELKO
 | `promisifyNativePlugin(getInvoker, { alert? })` | root | Ubah plugin gaya callback jadi Promise; `alert` dipanggil sekali per api_name saat gagal |
 | `showPluginAlert(showModal)` | root | Buat `PluginAlert` berbasis `showModal` |
 
-`pluginAlert`: `true` (default, popup `showModal`), `false`, atau `(info: PluginAlertInfo) => void`
+`pluginAlert`: `true` (default, popup `showModal` berisi semua api gagal), `false`, atau `(info: PluginAlertInfo) => void` (sekali per api gagal). Popup muncul saat tombol "W" dibuka, bukan otomatis.
 dengan `PluginAlertInfo = { apiName, reason: "missing" | "failed", error? }`.
 
 Adapter sendiri cukup memenuhi `PlatformAdapter`: `{ storage: { get, set }, invokePlugin?, logger? }`.

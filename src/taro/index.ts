@@ -7,8 +7,13 @@
 import Taro from "@tarojs/taro";
 import { Image, Text, View } from "@tarojs/components";
 
-import { globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../adapters/nativePlugin.js";
-import type { NativePluginInvoker, PluginAlert, ShowModal } from "../adapters/nativePlugin.js";
+import {
+  globalWxInvoker,
+  promisifyNativePlugin,
+  setPluginReporter,
+  showPluginFailures,
+} from "../adapters/nativePlugin.js";
+import type { NativePluginInvoker, PluginAlert, PluginReporter, ShowModal } from "../adapters/nativePlugin.js";
 import { syncStorage } from "../adapters/storage.js";
 import type { SyncStorageApi } from "../adapters/storage.js";
 import type { InvokePlugin, Logger, PlatformAdapter } from "../core/types.js";
@@ -21,8 +26,9 @@ export interface TaroAdapterOptions {
   /** Alternatif: beri fungsi gaya callback (mis. dari bridge app). */
   getInvoker?: () => NativePluginInvoker | undefined;
   /**
-   * Popup saat invokeNativePlugin belum terdaftar / api gagal (sekali per api_name).
-   * Default true (Taro.showModal). false untuk mematikan, atau beri fungsi sendiri.
+   * Popup saat tombol "W" dibuka, berisi api yang belum terdaftar / gagal.
+   * Tidak muncul otomatis. Default true (Taro.showModal). false untuk mematikan,
+   * atau beri fungsi per api sendiri.
    */
   pluginAlert?: boolean | PluginAlert;
 }
@@ -36,25 +42,27 @@ const taroInvoker = (): NativePluginInvoker | undefined => {
   return t.invokeNativePlugin ? t.invokeNativePlugin.bind(t) : globalWxInvoker();
 };
 
-const taroAlert = (option: TaroAdapterOptions["pluginAlert"]): PluginAlert | undefined => {
+const taroReporter = (option: TaroAdapterOptions["pluginAlert"]): PluginReporter | undefined => {
   if (option === false) {
     return undefined;
   }
   if (typeof option === "function") {
-    return option;
+    return (infos) => infos.forEach((info) => option(info));
   }
   const t = Taro as unknown as TaroLike;
 
-  return showPluginAlert((o) => t.showModal?.(o));
+  return showPluginFailures((o) => t.showModal?.(o));
 };
 
-export const taroAdapter = (options: TaroAdapterOptions = {}): PlatformAdapter => ({
-  storage: syncStorage(() => Taro as unknown as SyncStorageApi),
-  invokePlugin:
-    options.invokePlugin ??
-    promisifyNativePlugin(options.getInvoker ?? taroInvoker, { alert: taroAlert(options.pluginAlert) }),
-  logger: options.logger,
-});
+export const taroAdapter = (options: TaroAdapterOptions = {}): PlatformAdapter => {
+  setPluginReporter(taroReporter(options.pluginAlert));
+
+  return {
+    storage: syncStorage(() => Taro as unknown as SyncStorageApi),
+    invokePlugin: options.invokePlugin ?? promisifyNativePlugin(options.getInvoker ?? taroInvoker),
+    logger: options.logger,
+  };
+};
 
 /** <WcmsText i18nKey="reward_title" /> dengan skeleton default. */
 export const WcmsText = createWcmsText(Text);

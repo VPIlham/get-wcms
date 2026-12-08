@@ -1,4 +1,12 @@
-import { globalWxInvoker, promisifyNativePlugin, showPluginAlert } from "../src/adapters/nativePlugin";
+import {
+  clearPluginFailures,
+  getPluginFailures,
+  globalWxInvoker,
+  promisifyNativePlugin,
+  reportPluginFailures,
+  setPluginReporter,
+  showPluginAlert,
+} from "../src/adapters/nativePlugin";
 import type { NativePluginOptions } from "../src/adapters/nativePlugin";
 import { syncStorage } from "../src/adapters/storage";
 import { taroAdapter } from "../src/taro";
@@ -8,6 +16,7 @@ type GlobalWithWx = typeof globalThis & { wx?: unknown };
 
 afterEach(() => {
   delete (globalThis as GlobalWithWx).wx;
+  clearPluginFailures();
 });
 
 describe("promisifyNativePlugin", () => {
@@ -89,34 +98,47 @@ describe("taroAdapter & wxAdapter", () => {
   });
 });
 
-describe("popup plugin belum terdaftar", () => {
-  it("invoker tidak ada → popup sekali per api_name, tetap reject", async () => {
-    const alert = jest.fn();
-    const invoke = promisifyNativePlugin(() => undefined, { alert });
+describe("popup plugin belum terdaftar (dibuka lewat tombol W)", () => {
+  it("kegagalan dicatat, tapi popup TIDAK muncul otomatis", async () => {
+    const reporter = jest.fn();
+    setPluginReporter(reporter);
+    await expect(promisifyNativePlugin(() => undefined)("getAppLanguage")).rejects.toThrow("tidak tersedia");
+    await expect(
+      promisifyNativePlugin(() => (o) => o.fail?.({ errMsg: "api not found" }))("getBatchWcmsTranslation"),
+    ).rejects.toBeDefined();
 
-    await expect(invoke("getAppLanguage")).rejects.toThrow("tidak tersedia");
-    await expect(invoke("getAppLanguage")).rejects.toThrow();
-    await expect(invoke("getBatchWcmsTranslation")).rejects.toThrow();
-
-    expect(alert).toHaveBeenCalledTimes(2);
-    expect(alert.mock.calls[0][0]).toMatchObject({ apiName: "getAppLanguage", reason: "missing" });
-    expect(alert.mock.calls[1][0]).toMatchObject({ apiName: "getBatchWcmsTranslation", reason: "missing" });
+    expect(reporter).not.toHaveBeenCalled();
+    expect(getPluginFailures().map((f) => [f.apiName, f.reason])).toEqual([
+      ["getAppLanguage", "missing"],
+      ["getBatchWcmsTranslation", "failed"],
+    ]);
   });
 
-  it("api gagal (belum terdaftar di native) → popup dengan api_name", async () => {
-    const alert = jest.fn();
-    const invoke = promisifyNativePlugin(() => (o) => o.fail?.({ errMsg: "api not found" }), { alert });
+  it("reportPluginFailures memanggil reporter dengan semua api gagal (sekali per api)", async () => {
+    const reporter = jest.fn();
+    setPluginReporter(reporter);
+    await expect(promisifyNativePlugin(() => undefined)("getAppLanguage")).rejects.toThrow();
+    await expect(promisifyNativePlugin(() => undefined)("getAppLanguage")).rejects.toThrow();
+    await expect(promisifyNativePlugin(() => undefined)("getBatchWcmsTranslation")).rejects.toThrow();
 
-    await expect(invoke("getBatchWcmsTranslation")).rejects.toEqual({ errMsg: "api not found" });
-    expect(alert).toHaveBeenCalledWith(
-      expect.objectContaining({ apiName: "getBatchWcmsTranslation", reason: "failed", error: { errMsg: "api not found" } }),
-    );
+    reportPluginFailures();
+    expect(reporter).toHaveBeenCalledTimes(1);
+    expect(reporter.mock.calls[0][0].map((f: { apiName: string }) => f.apiName)).toEqual([
+      "getAppLanguage",
+      "getBatchWcmsTranslation",
+    ]);
   });
 
-  it("sukses → tanpa popup", async () => {
-    const alert = jest.fn();
-    await promisifyNativePlugin(() => (o) => o.success?.("id"), { alert })("getAppLanguage");
-    expect(alert).not.toHaveBeenCalled();
+  it("tanpa kegagalan, reportPluginFailures tidak memunculkan popup", () => {
+    const reporter = jest.fn();
+    setPluginReporter(reporter);
+    reportPluginFailures();
+    expect(reporter).not.toHaveBeenCalled();
+  });
+
+  it("sukses → tidak tercatat", async () => {
+    await promisifyNativePlugin(() => (o) => o.success?.("id"))("getAppLanguage");
+    expect(getPluginFailures()).toEqual([]);
   });
 
   it("showPluginAlert memanggil showModal berisi api_name", () => {
@@ -126,7 +148,6 @@ describe("popup plugin belum terdaftar", () => {
       expect.objectContaining({ title: "Native plugin belum terdaftar", showCancel: false }),
     );
     expect(showModal.mock.calls[0][0].content).toContain("getAppLanguage");
-    expect(showModal.mock.calls[0][0].content).toContain("invokeNativePlugin");
   });
 });
 
@@ -141,8 +162,14 @@ describe("adapter Taro / wx: popup default", () => {
     Taro.showModal.mockClear();
   });
 
-  it("taroAdapter: tanpa invokeNativePlugin → Taro.showModal dengan api_name", async () => {
+  it("taroAdapter: api gagal → tidak ada popup sebelum tombol W dibuka", async () => {
     await expect(taroAdapter().invokePlugin!("getAppLanguage")).rejects.toThrow();
+    expect(Taro.showModal).not.toHaveBeenCalled();
+  });
+
+  it("taroAdapter: tombol W (reportPluginFailures) → Taro.showModal berisi api_name", async () => {
+    await expect(taroAdapter().invokePlugin!("getAppLanguage")).rejects.toThrow();
+    reportPluginFailures();
     expect(Taro.showModal).toHaveBeenCalledTimes(1);
     expect(Taro.showModal.mock.calls[0][0].content).toContain("getAppLanguage");
   });
@@ -150,18 +177,23 @@ describe("adapter Taro / wx: popup default", () => {
   it("taroAdapter: memakai Taro.invokeNativePlugin bila ada", async () => {
     Taro.invokeNativePlugin = (o: { success: (r: unknown) => void }) => o.success("en");
     await expect(taroAdapter().invokePlugin!("getAppLanguage")).resolves.toBe("en");
+    reportPluginFailures();
     expect(Taro.showModal).not.toHaveBeenCalled();
   });
 
-  it("taroAdapter: pluginAlert false → tanpa popup", async () => {
+  it("taroAdapter: pluginAlert false → tanpa popup walau tombol W dibuka", async () => {
+    taroAdapter({ pluginAlert: false });
     await expect(taroAdapter({ pluginAlert: false }).invokePlugin!("getAppLanguage")).rejects.toThrow();
+    reportPluginFailures();
     expect(Taro.showModal).not.toHaveBeenCalled();
   });
 
-  it("wxAdapter: tanpa invokeNativePlugin → wx.showModal dengan api_name", async () => {
+  it("wxAdapter: tombol W → wx.showModal berisi api_name", async () => {
     const showModal = jest.fn();
     (globalThis as { wx?: unknown }).wx = { showModal };
     await expect(wxAdapter().invokePlugin!("getBatchWcmsTranslation")).rejects.toThrow();
+    expect(showModal).not.toHaveBeenCalled();
+    reportPluginFailures();
     expect(showModal.mock.calls[0][0].content).toContain("getBatchWcmsTranslation");
   });
 });

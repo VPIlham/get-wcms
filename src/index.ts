@@ -23,8 +23,14 @@ export {
 } from "./debug/store.js";
 export { memoryAdapter } from "./adapters/memory.js";
 export type { MemoryAdapterOptions } from "./adapters/memory.js";
-export { promisifyNativePlugin, showPluginAlert } from "./adapters/nativePlugin.js";
-export type { PluginAlert, PluginAlertInfo } from "./adapters/nativePlugin.js";
+export {
+  getPluginFailures,
+  promisifyNativePlugin,
+  reportPluginFailures,
+  showPluginAlert,
+  showPluginFailures,
+} from "./adapters/nativePlugin.js";
+export type { PluginAlert, PluginAlertInfo, PluginReporter } from "./adapters/nativePlugin.js";
 export type { NativePluginInvoker, NativePluginOptions } from "./adapters/nativePlugin.js";
 export {
   createTelkomselWcms,
