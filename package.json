@@ -11,8 +11,14 @@
     "assets",
     "skeleton"
   ],
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VPIlham/get-wcms.git"
+  },
   "sideEffects": [
     "*.css",
     "*.wxss"
