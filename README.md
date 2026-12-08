@@ -16,8 +16,11 @@ native plugin, dan **skeleton default** selama data dimuat.
 ## Instalasi
 
 ```bash
-npm install miniapp-wcms-kit
+npm install git+https://github.com/VPIlham/get-wcms.git#v1.0.0
 ```
+
+Build (`dist/`) dijalankan otomatis lewat script `prepare` saat install dari git.
+Ganti `#v1.0.0` dengan tag versi yang diinginkan (atau hapus untuk branch `main`).
 
 | Platform | Entry | Kebutuhan |
 | --- | --- | --- |
